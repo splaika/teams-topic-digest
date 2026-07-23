@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>トピック・ダイジェスト — Teams タブ</title>
+<style>
+  :root{
+    --bg:#eef1f5; --card:#ffffff; --soft:#f6f8fb;
+    --navy:#1c3d63; --navy-2:#26517f;
+    --blue:#2f6fb0; --blue-pill-1:#2b6cae; --blue-pill-2:#3f86c9;
+    --green:#3a9b5c; --amber:#d1912b;
+    --ink:#1e2733; --ink-2:#5c6b7a; --ink-3:#8a97a5; --line:#e2e8f0;
+    --radius:12px; --shadow:0 1px 2px rgba(20,40,70,.05), 0 8px 26px rgba(20,40,70,.07);
+    --font:"Segoe UI",-apple-system,BlinkMacSystemFont,"Yu Gothic UI","Hiragino Sans",Meiryo,system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161a21; --card:#20262f; --soft:#262d38;
+      --navy:#12263e; --navy-2:#1b3a5e;
+      --blue:#5fa0dc; --blue-pill-1:#2e6aa8; --blue-pill-2:#3f86c9;
+      --green:#6fce93; --amber:#e6b45a;
+      --ink:#eef2f7; --ink-2:#aab6c3; --ink-3:#798593; --line:#333c48;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.32);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#161a21; --card:#20262f; --soft:#262d38;
+    --navy:#12263e; --navy-2:#1b3a5e; --blue:#5fa0dc; --blue-pill-1:#2e6aa8; --blue-pill-2:#3f86c9;
+    --green:#6fce93; --amber:#e6b45a;
+    --ink:#eef2f7; --ink-2:#aab6c3; --ink-3:#798593; --line:#333c48;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.32);
+  }
+  :root[data-theme="light"]{
+    --bg:#eef1f5; --card:#ffffff; --soft:#f6f8fb;
+    --navy:#1c3d63; --navy-2:#26517f; --blue:#2f6fb0; --blue-pill-1:#2b6cae; --blue-pill-2:#3f86c9;
+    --green:#3a9b5c; --amber:#d1912b;
+    --ink:#1e2733; --ink-2:#5c6b7a; --ink-3:#8a97a5; --line:#e2e8f0;
+    --shadow:0 1px 2px rgba(20,40,70,.05), 0 8px 26px rgba(20,40,70,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 clamp(14px,4vw,28px) 44px}
+
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 2px 4px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .brand .nm{font-weight:700;font-size:15px}
+  .brand .ch{color:var(--ink-3);font-size:12px}
+  .spacer{flex:1 1 20px}
+  .theme-toggle{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:8px;padding:5px 10px;font-size:12px;font-family:inherit}
+
+  .tagline{color:var(--ink-2);font-size:14px;margin:12px 2px 16px}
+  .tagline b{color:var(--ink)}
+
+  .switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 14px}
+  .tpill{font-size:12.5px;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer}
+  .tpill.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+
+  .topic{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .thead{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .thead .id{font-weight:800;font-size:15px;letter-spacing:.3px;opacity:.9}
+  .thead .tt{font-weight:700;font-size:17px}
+  .thead .meta{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:#dce6f2}
+  .thead .meta .st{display:inline-flex;align-items:center;gap:6px}
+  .thead .meta .st .dot{width:8px;height:8px;border-radius:50%;background:#5ad18b}
+  .thead .meta .pri{font-weight:700;color:#ffd27a}
+
+  .tabs{display:flex;gap:0;flex-wrap:wrap;background:var(--soft);border-bottom:1px solid var(--line);padding:8px 10px}
+  .tab{font-size:13.5px;color:var(--ink-2);padding:9px 18px;border-radius:8px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:inherit}
+  .tab.on{background:var(--blue);color:#fff;font-weight:600}
+  .tab .c{opacity:.75;font-weight:600;margin-left:4px}
+
+  .body{padding:22px 20px}
+  .panel{display:none}
+  .panel.on{display:block}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media (max-width:640px){.cols{grid-template-columns:1fr;gap:22px}}
+
+  .pill{display:inline-block;background:linear-gradient(135deg,var(--blue-pill-1),var(--blue-pill-2));color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:6px 16px;margin-bottom:12px;box-shadow:0 2px 6px rgba(30,80,140,.22)}
+
+  .summary{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:15px 17px;color:var(--ink-2);font-size:13.5px;line-height:1.7}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;cursor:pointer}
+  .stat .n{font-size:30px;font-weight:800;line-height:1}
+  .stat .l{font-size:12px;color:var(--ink-3);margin-top:7px;font-weight:600}
+  .stat.a .n{color:var(--blue)} .stat.d .n{color:var(--green)} .stat.i .n{color:var(--amber)}
+
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{position:relative;padding:0 0 15px 22px;font-size:13.5px;color:var(--ink-2)}
+  .timeline li::before{content:"";position:absolute;left:3px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+  .timeline li:not(:last-child)::after{content:"";position:absolute;left:6.5px;top:14px;bottom:0;width:1.5px;background:var(--line)}
+  .timeline .dt{color:var(--ink);font-weight:700;margin-right:8px}
+
+  .metarow{margin-top:24px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .metatable{display:grid;grid-template-columns:repeat(4,1fr)}
+  @media (max-width:560px){.metatable{grid-template-columns:repeat(2,1fr)}}
+  .metatable .h{background:var(--soft);color:var(--ink-3);font-size:11.5px;font-weight:700;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .metatable .v{padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .metatable .cell:not(:last-child) .h,.metatable .cell:not(:last-child) .v{border-right:1px solid var(--line)}
+  .cell{min-width:0}
+
+  .phead{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .phead .pt{font-weight:700;font-size:15px}
+  .phead .ps{color:var(--ink-3);font-size:12.5px}
+
+  .thread{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .thread .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .thread .qt{font-weight:650;font-size:14px}
+  .thread .r1 .lk{margin-left:auto;color:var(--blue);text-decoration:none;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .avs{display:flex;align-items:center}
+  .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;border:2px solid var(--card)}
+  .av+.av{margin-left:-7px}
+  .a1{background:#4a7fb5}.a2{background:#57997a}.a3{background:#b58a4a}.a4{background:#8a6fb0}.a5{background:#b56f7f}
+  .thread .mt{font-size:12px;color:var(--ink-3)}
+  .gist{font-size:13px;color:var(--ink-2);line-height:1.6;display:flex;gap:7px}
+  .gist::before{content:"✦";color:var(--blue);flex:0 0 auto}
+
+  .file{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+  .ficon{width:34px;height:34px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+  .fx-ppt{background:#c25b3f}.fx-xls{background:#3a9b5c}.fx-doc{background:#2f6fb0}.fx-pdf{background:#b5484a}
+  .file .fn{font-weight:600;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+  .file .fm{font-size:12px;color:var(--ink-3)}
+  .file .src{font-size:11.5px;color:var(--ink-3);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:2px 8px}
+  .file .lk{margin-left:auto;color:var(--blue);text-decoration:none;font-size:12.5px;font-weight:600;white-space:nowrap}
+
+  .adi-filter{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .fchip{font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .adi{display:flex;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+  .badge{flex:0 0 auto;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+  .badge.A{background:var(--blue)}.badge.D{background:var(--green)}.badge.I{background:var(--amber)}
+  .adi .main{flex:1 1 260px;min-width:0}
+  .adi .tx{font-size:13.5px;font-weight:600;margin-bottom:6px;overflow-wrap:anywhere}
+  .adi .m{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .mchip{font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
+  .mchip.due{color:var(--amber)}
+  .mchip.open{color:var(--amber)}
+  .adi .lk{color:var(--blue);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap;align-self:center}
+
+  .foot{color:var(--ink-3);font-size:11.5px;margin:16px 2px 0;display:flex;gap:12px;flex-wrap:wrap}
+  .foot .b{border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <div><div class="nm">トピック・ダイジェスト</div><div class="ch">AI-PoC ⟩ 一般</div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="theme-toggle" onclick="var r=document.documentElement;r.setAttribute('data-theme',(r.getAttribute('data-theme')==='dark'?'light':'dark'));">◑ テーマ</button>
+  </div>
+
+  <p class="tagline"><b>1つのトピックを開くだけで</b>、スレッド・ファイル・ADI・タイムラインすべてが見える</p>
+
+  <div class="switch">
+    <span class="tpill on">T-001 クライアントB社 DX提案</span>
+    <span class="tpill">T-002 翻訳基盤PoC</span>
+    <span class="tpill">T-003 用語集整備</span>
+  </div>
+
+  <div class="topic">
+    <div class="thead">
+      <span class="id">T-001</span>
+      <span class="tt">クライアントB社 DX提案</span>
+      <span class="meta">
+        <span class="st"><span class="dot"></span>進行中</span>
+        <span class="pri">High</span>
+        <span>次: 2/20 プレゼン</span>
+      </span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="showTab(this,'overview')">概要</button>
+      <button class="tab" onclick="showTab(this,'threads')">スレッド<span class="c">3</span></button>
+      <button class="tab" onclick="showTab(this,'files')">ファイル<span class="c">4</span></button>
+      <button class="tab" onclick="showTab(this,'adi')">ADI<span class="c">5</span></button>
+    </div>
+
+    <div class="body">
+
+      <div class="panel on" id="p-overview">
+        <div class="cols">
+          <div>
+            <span class="pill">AI要約</span>
+            <div class="summary">B社向け DX 診断 ＋ AI-HITL 議事録のセット提案。2/20 提案プレゼン予定。<b style="color:var(--ink)">セキュリティ対応が鍵</b>。</div>
+            <div class="stats">
+              <div class="stat a" onclick="showTab(document.querySelectorAll('.tab')[3],'adi')"><div class="n">2</div><div class="l">Action</div></div>
+              <div class="stat d" onclick="showTab(document.querySelectorAll('.tab')[3],'adi')"><div class="n">2</div><div class="l">Decision</div></div>
+              <div class="stat i" onclick="showTab(document.querySelectorAll('.tab')[3],'adi')"><div class="n">1</div><div class="l">Issue</div></div>
+            </div>
+          </div>
+          <div>
+            <span class="pill">タイムライン</span>
+            <ul class="timeline">
+              <li><span class="dt">2/12</span>月次会議: 2/20 プレゼン決定</li>
+              <li><span class="dt">2/10</span>提案資料 v2 レビュー依頼</li>
+              <li><span class="dt">2/05</span>IT部門 セキュリティ懸念</li>
+              <li><span class="dt">1/15</span>DX ＋ AI-HITL セット提案に決定</li>
+            </ul>
+          </div>
+        </div>
+        <div class="metarow">
+          <div class="metatable">
+            <div class="cell"><div class="h">カテゴリ</div><div class="v">プロジェクト</div></div>
+            <div class="cell"><div class="h">フェーズ</div><div class="v">提案準備</div></div>
+            <div class="cell"><div class="h">関連スレッド</div><div class="v">3件</div></div>
+            <div class="cell"><div class="h">関連ファイル</div><div class="v">4件</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-threads">
+        <div class="phead"><span class="pt">スレッド</span><span class="ps">このトピックに紐づく会話 3件</span></div>
+        <div class="thread">
+          <div class="r1"><span class="qt">2/20プレゼンの構成どうする？</span><a class="lk" href="#">元スレッドへ ↗</a></div>
+          <div class="gist">プレゼンは「診断結果 → ロードマップ → 費用」の3部で合意。費用スライドは佐藤が作成。</div>
+          <div class="r1" style="margin:9px 0 0"><span class="avs"><span class="av a1">佐</span><span class="av a2">髙</span><span class="av a3">田</span><span class="av a4">鈴</span></span><span class="mt">12件 ・ 最終 2/12</span></div>
+        </div>
+        <div class="thread">
+          <div class="r1"><span class="qt">セキュリティ懸念への回答案</span><a class="lk" href="#">元スレッドへ ↗</a></div>
+          <div class="gist">IT部門の懸念は3点。うち2点は回答済み、<b style="color:var(--ink)">データ所在の説明が未回答</b>（→ Issue 化）。</div>
+          <div class="r1" style="margin:9px 0 0"><span class="avs"><span class="av a2">髙</span><span class="av a1">佐</span><span class="av a5">IT</span></span><span class="mt">8件 ・ 最終 2/06</span></div>
+        </div>
+        <div class="thread">
+          <div class="r1"><span class="qt">提案資料 v2 レビュー</span><a class="lk" href="#">元スレッドへ ↗</a></div>
+          <div class="gist">v2ドラフトにコメント9件。セキュリティ章の追記が必要（→ Action、担当 髙木・2/13）。</div>
+          <div class="r1" style="margin:9px 0 0"><span class="avs"><span class="av a1">佐</span><span class="av a2">髙</span><span class="av a3">田</span><span class="av a4">鈴</span><span class="av a5">部</span></span><span class="mt">15件 ・ 最終 2/10</span></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-files">
+        <div class="phead"><span class="pt">ファイル</span><span class="ps">スレッドで共有された 4件</span></div>
+        <div class="file"><div class="ficon fx-ppt">PPT</div><div style="min-width:0"><div class="fn">提案資料_B社DX_v2.pptx</div><div class="fm">佐藤 ・ 2/10</div></div><span class="src">提案資料v2レビュー</span><a class="lk" href="#">開く ↗</a></div>
+        <div class="file"><div class="ficon fx-xls">XLS</div><div style="min-width:0"><div class="fn">DX診断結果_B社.xlsx</div><div class="fm">田中 ・ 2/08</div></div><span class="src">DX診断</span><a class="lk" href="#">開く ↗</a></div>
+        <div class="file"><div class="ficon fx-doc">DOC</div><div style="min-width:0"><div class="fn">セキュリティ回答案.docx</div><div class="fm">髙木 ・ 2/06</div></div><span class="src">セキュリティ懸念への回答案</span><a class="lk" href="#">開く ↗</a></div>
+        <div class="file"><div class="ficon fx-pdf">PDF</div><div style="min-width:0"><div class="fn">見積_概算.pdf</div><div class="fm">佐藤 ・ 2/12</div></div><span class="src">2/20プレゼンの構成</span><a class="lk" href="#">開く ↗</a></div>
+      </div>
+
+      <div class="panel" id="p-adi">
+        <div class="phead"><span class="pt">ADI</span><span class="ps">Action / Decision / Issue ─ 計5件（各項目は元投稿へ遡れます）</span></div>
+        <div class="adi-filter"><span class="fchip on">すべて 5</span><span class="fchip">Action 2</span><span class="fchip">Decision 2</span><span class="fchip">Issue 1</span></div>
+        <div class="adi"><span class="badge A">A</span><div class="main"><div class="tx">提案資料 v2 のセキュリティ章を追記する</div><div class="m"><span class="mchip">担当 髙木</span><span class="mchip due">期限 2/13</span><span class="mchip">出典: 提案資料v2レビュー</span></div></div><a class="lk" href="#">元投稿へ ↗</a></div>
+        <div class="adi"><span class="badge A">A</span><div class="main"><div class="tx">費用スライド用に見積の概算を確定させる</div><div class="m"><span class="mchip">担当 佐藤</span><span class="mchip due">期限 2/17</span><span class="mchip">出典: 2/20プレゼンの構成</span></div></div><a class="lk" href="#">元投稿へ ↗</a></div>
+        <div class="adi"><span class="badge D">D</span><div class="main"><div class="tx">DX ＋ AI-HITL のセット提案で行く</div><div class="m"><span class="mchip">決定 1/15</span><span class="mchip">決定者 佐藤</span></div></div><a class="lk" href="#">元投稿へ ↗</a></div>
+        <div class="adi"><span class="badge D">D</span><div class="main"><div class="tx">プレゼンは 2/20、構成は「診断 → ロードマップ → 費用」</div><div class="m"><span class="mchip">決定 2/12</span><span class="mchip">月次会議</span></div></div><a class="lk" href="#">元投稿へ ↗</a></div>
+        <div class="adi"><span class="badge I">I</span><div class="main"><div class="tx">データ所在の説明ロジックが未確定（IT部門懸念の残り1点）</div><div class="m"><span class="mchip open">オープン</span><span class="mchip">出典: セキュリティ懸念への回答案</span></div></div><a class="lk" href="#">元投稿へ ↗</a></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="b">AI が投稿をトピックへ自動クラスタリング</span>
+    <span class="b">各項目は元投稿へ遡れる</span>
+    <span style="margin-left:auto">デモ（ダミーデータ）</span>
+  </div>
+
+</div>
+
+<!-- Teams tab: TeamsJS を読み込み初期化。Teams外(単独)で開いても catch で握りつぶすため表示は壊れない。 -->
+<script src="https://res.cdn.office.net/teams-js/2.31.0/js/MicrosoftTeams.min.js"></script>
+<script>
+  try { if (window.microsoftTeams && microsoftTeams.app) { microsoftTeams.app.initialize().catch(function(){}); } } catch (e) {}
+  function showTab(btn, id){
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+    btn.classList.add('on');
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+    document.getElementById('p-'+id).classList.add('on');
+  }
+</script>
+</body>
+</html>
